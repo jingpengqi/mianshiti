@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: interview-server
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/interview_db?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      connection-timeout: 10000
+
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  # 实体类扫描包
+  type-aliases-package: com.interview.entity
+  configuration:
+    # 下划线转驼峰
+    map-underscore-to-camel-case: true
+    # 开发环境打印 SQL 日志
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      # 主键策略：自增
+      id-type: auto
+      # 逻辑删除字段名
+      logic-delete-field: isDeleted
+      # 逻辑删除值（1=已删除）
+      logic-delete-value: 1
+      # 逻辑未删除值（0=未删除）
+      logic-not-delete-value: 0
+
+# ===================== 业务配置 =====================
+
+# JWT 配置
+jwt:
+  secret: interview-platform-secret-key-change-in-production
+  # Token 过期时间（毫秒），默认 24 小时
+  expire: 86400000
+
+# 扣子 Coze API 配置（请将 your-xxx 替换为实际值）
+coze:
+  # API 密钥（扣子开发者平台 → 个人访问令牌）
+  api-key: pat_c56kdG9T03LTFuyikRI812vuIwUa7CdSC3JOcdXItrCPEg3dyGeNzxB99uxG3RNG
+  # 智能体 Bot ID（扣子平台 → 你的智能体 → 设置 → Bot ID）
+  bot-id: 面试题生成助手
+  # API 基础地址
+  base-url: https://api.coze.cn
+  # 请求超时时间（毫秒），生成多道题时建议 60s+
+  timeout: 60000

@@ -1,0 +1,31 @@
+# 默认忽略的文件
+/shelf/
+/workspace.xml
+# 已忽略包含查询文件的默认文件夹
+/queries/
+# Datasource local storage ignored files
+/dataSources/
+/dataSources.local.xml
+# 基于编辑器的 HTTP 客户端请求
+/httpRequests/
+# IDEA 文件
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Java编译产物
+target/
+
+# Claude缓存
+.claude/
+
+# 日志文件
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 敏感配置（不要上传数据库、Coze密钥）
+application-dev.yml

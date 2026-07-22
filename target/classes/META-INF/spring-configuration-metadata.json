@@ -1,0 +1,38 @@
+{
+  "groups": [
+    {
+      "name": "coze",
+      "type": "com.interview.config.CozeProperties",
+      "sourceType": "com.interview.config.CozeProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "coze.api-key",
+      "type": "java.lang.String",
+      "description": "API 密钥",
+      "sourceType": "com.interview.config.CozeProperties"
+    },
+    {
+      "name": "coze.base-url",
+      "type": "java.lang.String",
+      "description": "API 基础地址",
+      "sourceType": "com.interview.config.CozeProperties",
+      "defaultValue": "https:\/\/api.coze.cn"
+    },
+    {
+      "name": "coze.bot-id",
+      "type": "java.lang.String",
+      "description": "智能体 Bot ID",
+      "sourceType": "com.interview.config.CozeProperties"
+    },
+    {
+      "name": "coze.timeout",
+      "type": "java.lang.Integer",
+      "description": "请求超时（毫秒）",
+      "sourceType": "com.interview.config.CozeProperties",
+      "defaultValue": 60000
+    }
+  ],
+  "hints": []
+}
