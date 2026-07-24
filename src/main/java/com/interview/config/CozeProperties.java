@@ -1,26 +1,13 @@
 package com.interview.config;
 
-import lombok.Data;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
-
 /**
- * 扣子 Coze API 配置
+ * 【已废弃】Coze 单模型配置，由 AiModelProperties 替代。
+ * 保留此文件仅为避免编译错误，请使用 AiModelProperties。
+ *
+ * @deprecated since 多模型改造 — 使用 {@link AiModelProperties}
  */
-@Data
-@Component
-@ConfigurationProperties(prefix = "coze")
+@Deprecated
+// @Component  — 注释掉 @Component 和 @ConfigurationProperties 防止 Spring 自动绑定
+// @ConfigurationProperties(prefix = "coze")
 public class CozeProperties {
-
-    /** API 密钥 */
-    private String apiKey;
-
-    /** 智能体 Bot ID */
-    private String botId;
-
-    /** API 基础地址 */
-    private String baseUrl = "https://api.coze.cn";
-
-    /** 请求超时（毫秒） */
-    private int timeout = 60000;
 }

@@ -1,43 +1,67 @@
+# ====================================================================
+# Spring Boot 3.3.x + MySQL 8.0 完整配置
+# ====================================================================
+# 【缩进规范】每级缩进 2 个空格，YAML 不允许使用 Tab
+# 【层级关系】
+#   spring:
+#     datasource:        ← 数据源
+#       hikari:          ← 连接池（必须在 datasource 内部）
+#     jackson:           ← JSON 序列化（与 datasource 平级）
+# ====================================================================
+
 server:
   port: 8080
+  tomcat:
+    # Tomcat 连接超时 > AI 超时(60s)，防止后端先断开
+    connection-timeout: 180000
 
 spring:
   application:
     name: interview-server
 
+  # ==================== 数据源配置 ====================
+  # 【注意】
+  # - hikari 在 spring.datasource 缩进下（与 username/password 同级）
+  # - 所有 key 均区分大小写
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/interview_db?useUnicode=true&characterEncoding=utf8mb4&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://127.0.0.1:3306/interview_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
-    password: 123456
+    password: "123456"
+    # hikari 连接池（归属在 spring.datasource 下，每级缩进 2 空格）
     hikari:
+      # 最小空闲连接数
       minimum-idle: 5
+      # 最大连接池大小（根据并发量调整，默认 10，此处设为 20）
       maximum-pool-size: 20
-      idle-timeout: 30000
+      # 连接最大存活时间（ms），需比 MySQL wait_timeout 短
+      max-lifetime: 600000
+      # 空闲连接超时（ms）
+      idle-timeout: 300000
+      # 从池获取连接的等待超时（ms）
       connection-timeout: 10000
+      # 连接验证查询（MySQL 最佳实践）
+      connection-test-query: SELECT 1
+      # 连接池监控名称（可选）
+      pool-name: InterviewHikariCP
 
+  # jackson 与 datasource 平级，都在 spring 下（必须全小写）
   jackson:
     date-format: yyyy-MM-dd HH:mm:ss
     time-zone: Asia/Shanghai
     default-property-inclusion: non_null
 
+# ==================== MyBatis-Plus ====================
 mybatis-plus:
-  # 实体类扫描包
   type-aliases-package: com.interview.entity
   configuration:
-    # 下划线转驼峰
     map-underscore-to-camel-case: true
-    # 开发环境打印 SQL 日志
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
   global-config:
     db-config:
-      # 主键策略：自增
       id-type: auto
-      # 逻辑删除字段名
       logic-delete-field: isDeleted
-      # 逻辑删除值（1=已删除）
       logic-delete-value: 1
-      # 逻辑未删除值（0=未删除）
       logic-not-delete-value: 0
 
 # ===================== 业务配置 =====================
@@ -45,16 +69,44 @@ mybatis-plus:
 # JWT 配置
 jwt:
   secret: interview-platform-secret-key-change-in-production
-  # Token 过期时间（毫秒），默认 24 小时
   expire: 86400000
 
-# 扣子 Coze API 配置（请将 your-xxx 替换为实际值）
-coze:
-  # API 密钥（扣子开发者平台 → 个人访问令牌）
-  api-key: pat_c56kdG9T03LTFuyikRI812vuIwUa7CdSC3JOcdXItrCPEg3dyGeNzxB99uxG3RNG
-  # 智能体 Bot ID（扣子平台 → 你的智能体 → 设置 → Bot ID）
-  bot-id: 面试题生成助手
-  # API 基础地址
-  base-url: https://api.coze.cn
-  # 请求超时时间（毫秒），生成多道题时建议 60s+
-  timeout: 60000
+# ===================== AI 大模型配置 =====================
+ai:
+  models:
+    # ---- DeepSeek Chat ----
+    - id: deepseek-chat
+      name: DeepSeek Chat
+      base-url: https://api.deepseek.com/v1
+      api-key: "sk-11095e57fd2b4dc7b2b03b76431f665a"
+      model-name: deepseek-chat
+      timeout: 60000
+
+    # ---- 豆包 Pro ----
+    - id: doubao-pro
+      name: 豆包 Pro
+      base-url: https://ark.cn-beijing.volces.com/api/v3
+      api-key: "your-doubao-api-key"
+      model-name: doubao-pro-32k
+      timeout: 60000
+
+    # ---- 通义千问 Plus ----
+    - id: qwen-plus
+      name: 通义千问 Plus
+      base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+      api-key: "sk-your-qwen-api-key"
+      model-name: qwen-plus
+      timeout: 60000
+
+    # ---- GLM-4 ----
+    - id: glm-4
+      name: GLM-4
+      base-url: https://open.bigmodel.cn/api/paas/v4
+      api-key: "your-glm-api-key"
+      model-name: glm-4
+      timeout: 60000
+
+# ===================== 幂等/限流配置 =====================
+idempotent:
+  enabled: true
+  window-ms: 5000

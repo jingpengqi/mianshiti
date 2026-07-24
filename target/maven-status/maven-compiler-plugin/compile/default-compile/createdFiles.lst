@@ -2,6 +2,7 @@ com\interview\entity\User.class
 com\interview\controller\QuestionFavoriteController.class
 com\interview\dto\auth\LoginRespDTO$UserInfo.class
 com\interview\config\CozeProperties.class
+com\interview\config\SecurityConfig.class
 com\interview\entity\InterviewQuestion.class
 META-INF\spring-configuration-metadata.json
 com\interview\dto\question\QuestionPageItemDTO.class

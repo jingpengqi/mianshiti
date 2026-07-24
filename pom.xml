@@ -80,6 +80,13 @@
             <version>${hutool.version}</version>
         </dependency>
 
+        <!-- Spring Security Crypto（BCryptPasswordEncoder） -->
+        <!-- 仅使用其中的 BCryptPasswordEncoder，不引入完整 Spring Security -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+
         <!-- JWT (jjwt) -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>

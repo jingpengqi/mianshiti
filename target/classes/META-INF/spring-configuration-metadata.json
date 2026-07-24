@@ -1,37 +1,36 @@
 {
   "groups": [
     {
-      "name": "coze",
-      "type": "com.interview.config.CozeProperties",
-      "sourceType": "com.interview.config.CozeProperties"
+      "name": "ai",
+      "type": "com.interview.config.AiModelProperties",
+      "sourceType": "com.interview.config.AiModelProperties"
+    },
+    {
+      "name": "idempotent",
+      "type": "com.interview.config.IdempotentProperties",
+      "sourceType": "com.interview.config.IdempotentProperties"
     }
   ],
   "properties": [
     {
-      "name": "coze.api-key",
-      "type": "java.lang.String",
-      "description": "API 密钥",
-      "sourceType": "com.interview.config.CozeProperties"
+      "name": "ai.models",
+      "type": "java.util.List<com.interview.config.AiModelProperties$AiModelConfig>",
+      "description": "所有可用大模型配置列表",
+      "sourceType": "com.interview.config.AiModelProperties"
     },
     {
-      "name": "coze.base-url",
-      "type": "java.lang.String",
-      "description": "API 基础地址",
-      "sourceType": "com.interview.config.CozeProperties",
-      "defaultValue": "https:\/\/api.coze.cn"
+      "name": "idempotent.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用接口幂等防重",
+      "sourceType": "com.interview.config.IdempotentProperties",
+      "defaultValue": true
     },
     {
-      "name": "coze.bot-id",
-      "type": "java.lang.String",
-      "description": "智能体 Bot ID",
-      "sourceType": "com.interview.config.CozeProperties"
-    },
-    {
-      "name": "coze.timeout",
-      "type": "java.lang.Integer",
-      "description": "请求超时（毫秒）",
-      "sourceType": "com.interview.config.CozeProperties",
-      "defaultValue": 60000
+      "name": "idempotent.window-ms",
+      "type": "java.lang.Long",
+      "description": "防重窗口（毫秒），同一参数在此时间内禁止重复提交",
+      "sourceType": "com.interview.config.IdempotentProperties",
+      "defaultValue": 5000
     }
   ],
   "hints": []

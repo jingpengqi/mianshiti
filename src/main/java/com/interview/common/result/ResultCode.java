@@ -5,6 +5,13 @@ import lombok.Getter;
 
 /**
  * 全局状态码枚举
+ *
+ * 【错误码规范】
+ * - 5000：数据库异常
+ * - 5001：AI 接口调用失败（网络错误、解析失败）
+ * - 5002：AI 接口超时
+ * - 5003：AI 接口认证失败（密钥无效）
+ * - 5004：AI 接口请求超频
  */
 @Getter
 @AllArgsConstructor
@@ -30,8 +37,11 @@ public enum ResultCode {
 
     // ==================== 服务端错误 ====================
     INTERNAL_ERROR(500, "服务器内部错误"),
-    COZE_API_ERROR(5001, "扣子AI接口调用失败"),
-    COZE_API_TIMEOUT(5002, "扣子AI接口超时"),
+    DATABASE_ERROR(5000, "数据库连接失败"),
+    AI_API_ERROR(5001, "AI接口调用失败"),
+    AI_API_TIMEOUT(5002, "AI接口超时"),
+    AI_API_AUTH_ERROR(5003, "AI接口认证失败"),
+    AI_API_RATE_LIMIT(5004, "AI接口请求超频"),
     SERVICE_UNAVAILABLE(503, "服务暂不可用");
 
     private final int code;

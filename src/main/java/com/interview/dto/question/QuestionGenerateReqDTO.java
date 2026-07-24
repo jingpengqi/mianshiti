@@ -8,6 +8,9 @@ import lombok.Data;
 
 /**
  * 试题生成请求 DTO（前端 → 后端）
+ *
+ * 【改造说明】
+ * 新增 modelId 字段，用户从前端下拉选择大模型。
  */
 @Data
 public class QuestionGenerateReqDTO {
@@ -33,4 +36,11 @@ public class QuestionGenerateReqDTO {
     @Min(value = 1, message = "题目数量最少为1")
     @Max(value = 20, message = "题目数量最多为20")
     private Integer questionNum;
+
+    /**
+     * 【新增】选中的大模型标识
+     * 对应 ai.models[].id，如 "deepseek-chat"、"qwen-plus"
+     */
+    @NotBlank(message = "请选择 AI 模型")
+    private String modelId;
 }
