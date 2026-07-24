@@ -1,8 +1,8 @@
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Star, StarFilled, CopyDocument, Check } from '@element-plus/icons-vue'
-import { generateQuestions } from '@/api/question'
+import { generateQuestions, getModelList } from '@/api/question'
 import { toggleFavorite } from '@/api/favorite'
 
 // ==================== 用户身份（待接入登录后从 store 获取） ====================
@@ -15,7 +15,14 @@ const form = reactive({
   level: '中级',
   questionType: '简答题',
   questionNum: 3,
+  // 【新增】选中的 AI 模型标识，页面加载时从后端获取
+  modelId: '',
 })
+
+/** 【新增】AI 模型列表（从后端加载） */
+const modelList = ref([])
+/** 【新增】模型列表加载中 */
+const modelLoading = ref(false)
 
 // 下拉选项
 const workYearOptions = [
@@ -55,6 +62,27 @@ const formValid = computed(() => {
     && form.level
     && form.questionType
     && form.questionNum >= 1
+    && form.modelId       // 【新增】模型必选
+})
+
+// ==================== 生命周期 ====================
+
+/** 【新增】页面加载时获取可用模型列表 */
+onMounted(async () => {
+  modelLoading.value = true
+  try {
+    const models = await getModelList()
+    modelList.value = models || []
+    // 默认选中第一个模型
+    if (modelList.value.length > 0) {
+      form.modelId = modelList.value[0].id
+    }
+  } catch (err) {
+    console.error('获取模型列表失败:', err)
+    ElMessage.error('加载 AI 模型列表失败，请刷新页面重试')
+  } finally {
+    modelLoading.value = false
+  }
 })
 
 // ==================== 接口调用 ====================
@@ -76,6 +104,7 @@ async function handleGenerate() {
       level: form.level,
       questionType: form.questionType,
       questionNum: form.questionNum,
+      modelId: form.modelId,   // 【新增】传递选中的模型标识
     })
 
     if (!data || data.length === 0) {
@@ -91,8 +120,29 @@ async function handleGenerate() {
       document.getElementById('result-section')?.scrollIntoView({ behavior: 'smooth' })
     }, 100)
   } catch (err) {
-    // 请求拦截器已弹错误提示，这里只打印日志
-    console.error('生成失败:', err)
+    // 打印完整原始错误信息到控制台
+    console.error('===== 生成面试题失败 =====')
+    console.error('错误对象:', err)
+    console.error('错误消息:', err.message)
+    if (err.response) {
+      console.error('后端响应数据:', JSON.stringify(err.response.data, null, 2))
+      console.error('HTTP 状态码:', err.response.status)
+    } else if (err.code === 'ECONNABORTED') {
+      console.error('错误类型: 请求超时')
+    } else if (err.request) {
+      console.error('错误类型: 网络错误（未收到响应）')
+    }
+    console.error('=========================')
+
+    // 【修改原因 v2】5001 格式异常时给出更多操作建议
+    if (err.message && (
+        err.message.includes('格式异常') ||
+        err.message.includes('5001') ||
+        err.message.includes('数据格式')
+    )) {
+      // 请求拦截器已弹出 ElMessage.error，此处不再重复弹框
+      console.info('提示: AI 返回格式异常，可尝试更换模型或输入更具体的岗位名称后重试')
+    }
   } finally {
     generating.value = false
   }
@@ -142,7 +192,6 @@ async function handleCopyAll() {
 function stripHtml(html) {
   const div = document.createElement('div')
   div.innerHTML = html
-  // 将 <br> 替换为换行
   div.querySelectorAll('br').forEach((br) => br.replaceWith('\n'))
   return div.textContent || div.innerText || ''
 }
@@ -260,7 +309,29 @@ function difficultyTagType(level) {
             </el-form-item>
           </el-col>
 
-          <el-col :xs="24" :sm="12" style="display: flex; align-items: flex-start; padding-top: 2px">
+          <!-- 【新增】AI 模型选择 -->
+          <el-col :xs="24" :sm="12">
+            <el-form-item label="AI 模型" required>
+              <el-select
+                v-model="form.modelId"
+                style="width: 100%"
+                :loading="modelLoading"
+                placeholder="请选择 AI 模型"
+              >
+                <el-option
+                  v-for="model in modelList"
+                  :key="model.id"
+                  :label="model.name"
+                  :value="model.id"
+                />
+              </el-select>
+              <div class="form-tip">选择不同模型生成效果可能不同</div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="24">
+          <el-col :xs="24" :sm="12" :offset="0" style="display: flex; align-items: flex-start; padding-top: 2px">
             <el-form-item>
               <el-button
                 type="primary"
@@ -324,7 +395,6 @@ function difficultyTagType(level) {
         shadow="never"
         class="question-card"
       >
-        <!-- 卡片头部：题号 + 标签 + 收藏按钮 -->
         <template #header>
           <div class="question-header">
             <div class="question-header-left">
@@ -352,16 +422,13 @@ function difficultyTagType(level) {
           </div>
         </template>
 
-        <!-- 题目标题 -->
         <div class="question-title">{{ question.title }}</div>
 
-        <!-- 题目内容 -->
         <div v-if="question.content" class="question-section">
           <div class="section-label">题目内容</div>
           <div class="section-content" v-html="question.content"></div>
         </div>
 
-        <!-- 参考答案 -->
         <div v-if="question.answer" class="question-section">
           <div class="section-label answer-label">参考答案</div>
           <div class="section-content answer-content" v-html="question.answer"></div>
@@ -377,7 +444,6 @@ function difficultyTagType(level) {
   margin: 0 auto;
 }
 
-/* ====== 表单卡片 ====== */
 .form-card {
   margin-bottom: 20px;
   border-radius: 8px;
@@ -397,13 +463,11 @@ function difficultyTagType(level) {
   margin-top: 4px;
 }
 
-/* ====== Loading ====== */
 .loading-card {
   margin-bottom: 20px;
   border-radius: 8px;
 }
 
-/* ====== 操作栏 ====== */
 .action-bar {
   margin-bottom: 16px;
   border-radius: 8px;
@@ -424,7 +488,6 @@ function difficultyTagType(level) {
   flex-wrap: wrap;
 }
 
-/* ====== 试题卡片 ====== */
 .question-card {
   margin-bottom: 16px;
   border-radius: 8px;
@@ -494,7 +557,6 @@ function difficultyTagType(level) {
   color: #303133;
 }
 
-/* :deep 处理 el-card header 内边距覆盖 */
 :deep(.el-card__header) {
   padding: 14px 20px;
   border-bottom: 1px solid #f0f0f0;
@@ -504,7 +566,6 @@ function difficultyTagType(level) {
   padding: 20px;
 }
 
-/* 表单响应式 */
 @media (max-width: 768px) {
   .action-bar-inner {
     flex-direction: column;
